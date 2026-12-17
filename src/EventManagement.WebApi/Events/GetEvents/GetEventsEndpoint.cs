@@ -7,9 +7,11 @@ internal static class GetEventsEndpoint
 {
 	public static void Map(RouteGroupBuilder events)
 	{
-		events.MapGet("/", Handle).WithSummary("Lists all events, earliest first.");
+		events.MapGet("/", Handle);
 	}
 
+	/// <summary>Lists all events, earliest first.</summary>
+	/// <response code="200">Past and upcoming events. Empty when there are none.</response>
 	private static Ok<EventListItem[]> Handle(EventStore store)
 	{
 		var listItems = store.Events.Values

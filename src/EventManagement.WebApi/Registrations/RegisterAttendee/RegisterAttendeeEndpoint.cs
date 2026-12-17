@@ -9,11 +9,14 @@ internal static class RegisterAttendeeEndpoint
 	public static void Map(RouteGroupBuilder registrations)
 	{
 		registrations.MapPost("/", Handle)
-			.WithSummary("Registers someone for an event.")
-			.WithDescription("A 400 names the email if that person is already registered, or eventId if the event has started or is full.")
 			.WithValidator<RegisterAttendeeRequest>();
 	}
 
+	/// <summary>Registers someone for an event.</summary>
+	/// <remarks>Refused when the event has started or is full, or when that email is already registered for it.</remarks>
+	/// <response code="201">The new registration.</response>
+	/// <response code="400">What to correct, listed by field. A problem with the event itself is listed under eventId.</response>
+	/// <response code="404">There is no event with this id.</response>
 	private static Results<Created<RegistrationResponse>, NotFound> Handle(
 		[AsParameters] RegisterAttendeeRequest request,
 		EventStore store,

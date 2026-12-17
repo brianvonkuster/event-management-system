@@ -7,9 +7,14 @@ internal static class UnregisterAttendeeEndpoint
 {
 	public static void Map(RouteGroupBuilder registrations)
 	{
-		registrations.MapDelete("/{registrationId:guid}", Handle).WithSummary("Removes someone from an event.");
+		registrations.MapDelete("/{registrationId:guid}", Handle);
 	}
 
+	/// <summary>Removes someone from an event.</summary>
+	/// <param name="eventId">The event's id.</param>
+	/// <param name="registrationId">The registration's id, from the list of registrations.</param>
+	/// <response code="204">The person is no longer registered.</response>
+	/// <response code="404">There is no event or registration with this id.</response>
 	private static Results<NoContent, NotFound> Handle(Guid eventId, Guid registrationId, EventStore store)
 	{
 		if (!store.Events.TryGetValue(eventId, out var storedEvent))

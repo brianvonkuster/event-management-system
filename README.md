@@ -26,9 +26,13 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) an
    npm run dev
    ```
 
-3. Open <http://localhost:5173>. The API's Swagger page is at <http://localhost:5080/swagger>.
+3. Open <http://localhost:5173>.
 
 The web app's development server forwards `/api` to the API, so start both.
+
+### Try the API on its own
+
+Open <http://localhost:5080/swagger> while the API is running. Starting `EventManagement.WebApi` from your IDE opens it for you. Choose an endpoint, then **Try it out** and **Execute**: the example requests work as they are.
 
 ## How the API is organized
 

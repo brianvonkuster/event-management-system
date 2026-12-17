@@ -2,6 +2,7 @@ using EventManagement.WebApi.Data;
 using EventManagement.WebApi.Events;
 using EventManagement.WebApi.Registrations;
 using FluentValidation;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,14 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 
 builder.Services.AddHealthChecks();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+	options.SwaggerDoc("v1", new OpenApiInfo { Title = "Event Management API", Version = "v1" });
+
+	// Descriptions, and the examples that "Try it out" starts from, are doc comments
+	options.IncludeXmlComments(typeof(Program).Assembly);
+	options.SupportNonNullableReferenceTypes();
+});
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<EventStore>();
@@ -27,7 +35,7 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
 	app.UseSwagger();
-	app.UseSwaggerUI();
+	app.UseSwaggerUI(options => options.SwaggerEndpoint("v1/swagger.json", "Event Management API"));
 }
 
 app.MapHealthChecks("/health");

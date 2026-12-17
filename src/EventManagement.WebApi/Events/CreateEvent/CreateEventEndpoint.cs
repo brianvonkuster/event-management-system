@@ -9,10 +9,12 @@ internal static class CreateEventEndpoint
 	public static void Map(RouteGroupBuilder events)
 	{
 		events.MapPost("/", Handle)
-			.WithSummary("Creates an event, which must be in the future.")
 			.WithValidator<CreateEventRequest>();
 	}
 
+	/// <summary>Creates an event.</summary>
+	/// <response code="201">The new event, with its address in the Location header.</response>
+	/// <response code="400">What to correct, listed by field.</response>
 	private static Created<EventResponse> Handle(CreateEventRequest request, EventStore store)
 	{
 		var newEvent = new Event
