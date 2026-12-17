@@ -29,3 +29,7 @@ export const mockHeldGet = (path: string, body: JsonBodyType) => {
 
 	return { release };
 };
+
+/** Answers a DELETE of a path with `respond`, which can wait before it answers. */
+export const mockDelete = (path: string, respond: () => Response | Promise<Response>) =>
+	apiMock.use(http.delete(`/api${path}`, () => respond()));

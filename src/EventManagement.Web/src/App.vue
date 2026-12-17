@@ -14,6 +14,6 @@ import { routes } from '@/router';
 	<main class="mx-auto max-w-5xl px-4 py-8">
 		<RouterView />
 	</main>
-	<!-- Draws the toasts that any page adds with useToast -->
-	<Toast />
+	<!-- Draws the toasts that any page adds with useToast. At the bottom they don't cover a page's buttons. -->
+	<Toast position="bottom-right" class="max-w-[calc(100vw-2.5rem)]" />
 </template>

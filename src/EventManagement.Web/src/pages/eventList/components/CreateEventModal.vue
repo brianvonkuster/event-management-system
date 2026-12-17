@@ -13,7 +13,7 @@ import { fieldErrorsOf } from '@/http/apiErrors';
 import { createEventSchema } from '@/pages/eventList/createEventSchema';
 import { eventListHttpClient } from '@/pages/eventList/eventListHttpClient';
 import type { CreateEventForm } from '@/pages/eventList/types';
-import { CreateEventFailedToast } from '@/shared/errorToasts';
+import { CreateEventFailedToast } from '@/shared/toasts';
 import LabeledField from '@/shared/forms/LabeledField.vue';
 import { useRefusedValues } from '@/shared/forms/useRefusedValues';
 

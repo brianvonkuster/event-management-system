@@ -7,13 +7,15 @@ export type EventStatus = { label: string; severity: 'secondary' | 'danger' | 'w
 /** The API closes registration at the moment that an event starts. */
 export const isPast = (event: Pick<EventOccupancy, 'startsAt'>, now: Date): boolean => event.startsAt <= now;
 
+export const placesLeft = (event: EventOccupancy): number => event.maxCapacity - event.registeredCount;
+
 /** Says whether people can still register. A past event shows as past even when it is full. */
 export const eventStatus = (event: EventOccupancy, now: Date): EventStatus => {
 	if (isPast(event, now)) return { label: 'Past', severity: 'secondary' };
 
-	const placesLeft = event.maxCapacity - event.registeredCount;
-	if (placesLeft <= 0) return { label: 'Full', severity: 'danger' };
-	if (placesLeft === 1) return { label: '1 place left', severity: 'warn' };
+	const places = placesLeft(event);
+	if (places <= 0) return { label: 'Full', severity: 'danger' };
+	if (places === 1) return { label: '1 place left', severity: 'warn' };
 
-	return { label: `${placesLeft.toLocaleString()} places left`, severity: 'success' };
+	return { label: `${places.toLocaleString()} places left`, severity: 'success' };
 };

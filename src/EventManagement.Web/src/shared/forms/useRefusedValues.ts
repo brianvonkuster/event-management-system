@@ -16,6 +16,11 @@ export const useRefusedValues = () => {
 		refusedValues = Object.entries(errors).map(([field, message]) => ({ field, value: values[field], message }));
 	};
 
+	/** Lets the same values be sent again, for when the API may accept them by now. */
+	const forgetRefusals = () => {
+		refusedValues = [];
+	};
+
 	/** Adds the API's messages to those of the form's own resolver. */
 	const withRefusedValues =
 		(resolver: Resolver) =>
@@ -30,5 +35,5 @@ export const useRefusedValues = () => {
 			return { ...result, errors };
 		};
 
-	return { refuse, withRefusedValues };
+	return { refuse, forgetRefusals, withRefusedValues };
 };

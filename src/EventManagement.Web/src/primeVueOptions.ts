@@ -25,6 +25,34 @@ const theme = definePreset(Aura, {
 			},
 		},
 	},
+	// Darker than Aura's own reds and greens, which are too light for text to be readable
+	components: {
+		button: {
+			colorScheme: {
+				light: {
+					root: {
+						danger: {
+							background: '{red.600}',
+							hoverBackground: '{red.700}',
+							activeBackground: '{red.800}',
+							borderColor: '{red.600}',
+							hoverBorderColor: '{red.700}',
+							activeBorderColor: '{red.800}',
+						},
+					},
+					outlined: { danger: { color: '{red.600}' } },
+				},
+			},
+		},
+		toast: {
+			colorScheme: {
+				light: {
+					success: { color: '{green.700}' },
+					error: { color: '{red.700}' },
+				},
+			},
+		},
+	},
 });
 
 export const primeVueOptions: PrimeVueConfiguration = {

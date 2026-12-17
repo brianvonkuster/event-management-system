@@ -7,6 +7,10 @@ export class EventDetailPage {
 		return page.getByRole('link', { name: 'All events', exact: true });
 	}
 
+	get deleteButton() {
+		return page.getByRole('button', { name: 'Delete event' });
+	}
+
 	get attendeesHeading() {
 		return page.getByRole('heading', { name: 'Attendees', exact: false });
 	}
@@ -28,6 +32,11 @@ export class EventDetailPage {
 				.filter({ has: page.getByRole('cell') })
 				.nth(index)
 		);
+	}
+
+	/** The row of the attendee with this name. */
+	attendeeNamed(name: string) {
+		return new AttendeeRow(this.attendees, this.attendees.getByRole('row').filter({ hasText: name }));
 	}
 
 	text(text: string) {

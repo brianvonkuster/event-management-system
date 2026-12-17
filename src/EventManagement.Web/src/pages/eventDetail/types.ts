@@ -19,3 +19,5 @@ export type Registration = {
 
 /** As the API sends it, with the date as text. */
 export type RegistrationResponse = Omit<Registration, 'registeredAt'> & { registeredAt: string };
+
+export type RegisterAttendeeRequest = { name: string; email: string };

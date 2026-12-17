@@ -5,7 +5,7 @@ import { tableCell } from '@test/testUtils/tableCell';
 export class AttendeeRow {
 	constructor(
 		private readonly table: Locator,
-		private readonly row: Locator
+		readonly row: Locator
 	) {}
 
 	get name() {
@@ -18,5 +18,9 @@ export class AttendeeRow {
 
 	get registeredOn() {
 		return tableCell(this.table, this.row, 'Registered on');
+	}
+
+	get unregisterButton() {
+		return this.row.getByRole('button', { name: 'Unregister', exact: false });
 	}
 }

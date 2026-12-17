@@ -1,5 +1,19 @@
 import { apiClient } from '@/http/apiClient';
-import type { EventDetails, EventDetailsResponse, Registration, RegistrationResponse } from '@/pages/eventDetail/types';
+import type {
+	EventDetails,
+	EventDetailsResponse,
+	RegisterAttendeeRequest,
+	Registration,
+	RegistrationResponse,
+} from '@/pages/eventDetail/types';
+
+const toRegistration = (response: RegistrationResponse): Registration => ({
+	...response,
+	registeredAt: new Date(response.registeredAt),
+});
+
+// Something that is already gone counts as deleted, as that is what the user wanted
+const deleteOptions = { validateStatus: (status: number) => status === 204 || status === 404 };
 
 export const eventDetailHttpClient = {
 	getEvent: async (eventId: string, signal: AbortSignal): Promise<EventDetails> => {
@@ -8,9 +22,23 @@ export const eventDetailHttpClient = {
 		return { ...response.data, startsAt: new Date(response.data.startsAt) };
 	},
 
+	deleteEvent: async (eventId: string): Promise<void> => {
+		await apiClient.delete(`/events/${eventId}`, deleteOptions);
+	},
+
 	getRegistrations: async (eventId: string, signal: AbortSignal): Promise<Registration[]> => {
 		const response = await apiClient.get<RegistrationResponse[]>(`/events/${eventId}/registrations`, { signal });
 
-		return response.data.map((item) => ({ ...item, registeredAt: new Date(item.registeredAt) }));
+		return response.data.map(toRegistration);
+	},
+
+	registerAttendee: async (eventId: string, request: RegisterAttendeeRequest): Promise<Registration> => {
+		const response = await apiClient.post<RegistrationResponse>(`/events/${eventId}/registrations`, request);
+
+		return toRegistration(response.data);
+	},
+
+	unregisterAttendee: async (eventId: string, registrationId: string): Promise<void> => {
+		await apiClient.delete(`/events/${eventId}/registrations/${registrationId}`, deleteOptions);
 	},
 };
