@@ -3,7 +3,11 @@ import Button from 'primevue/button';
 
 import type { LoadStatus } from '@/shared/composables/useRemoteData';
 
-defineProps<{ status: LoadStatus; what: string }>();
+defineProps<{
+	status: LoadStatus;
+	/** What is loading, as it reads in "Loading the event…". */
+	what: string;
+}>();
 defineEmits<{ retry: [] }>();
 </script>
 

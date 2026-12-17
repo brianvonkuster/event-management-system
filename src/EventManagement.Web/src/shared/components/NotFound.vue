@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { routes } from '@/router';
 
-defineProps<{ what: string }>();
+defineProps<{
+	/** What is missing, as it reads in "Event not found". */
+	what: string;
+}>();
 </script>
 
 <template>

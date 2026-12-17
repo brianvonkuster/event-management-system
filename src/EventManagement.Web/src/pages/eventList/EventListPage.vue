@@ -29,6 +29,7 @@ const emptyMessage = computed(() => (events.value?.length === 0 ? 'No events yet
 
 const openEvent = (eventId: string) => router.push({ name: routes.eventDetail, params: { eventId } });
 
+// Whether the dialog for a new event is open
 const isCreating = ref(false);
 const showCreatedEvent = (eventId: string) => {
 	// After closing the dialog early, the user has moved on, so the event only joins the list
@@ -60,11 +61,13 @@ const showCreatedEvent = (eventId: string) => {
 		@row-click="({ data }: DataTableRowClickEvent) => openEvent(data.id)"
 	>
 		<template #empty>
+			<!-- The table is also empty while the events load, or when loading them fails -->
 			<LoadMessage v-if="status !== 'loaded'" :status="status" what="events" @retry="reload" />
 			<p v-else>{{ emptyMessage }}</p>
 		</template>
 		<Column header="Event" class="w-5/12">
 			<template #body="{ data: event }">
+				<!-- Clicking the row does the same, but only a link works by keyboard and opens in a new tab -->
 				<RouterLink
 					:to="{ name: routes.eventDetail, params: { eventId: event.id } }"
 					:title="event.title"

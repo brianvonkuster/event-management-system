@@ -7,6 +7,7 @@ export type EventDetails = {
 	registeredCount: number;
 };
 
+/** As the API sends it. JSON has no dates, so the HTTP client turns the text into one. */
 export type EventDetailsResponse = Omit<EventDetails, 'startsAt'> & { startsAt: string };
 
 export type Registration = {
@@ -16,4 +17,5 @@ export type Registration = {
 	registeredAt: Date;
 };
 
+/** As the API sends it, with the date as text. */
 export type RegistrationResponse = Omit<Registration, 'registeredAt'> & { registeredAt: string };

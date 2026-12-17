@@ -12,6 +12,7 @@ import { formatDateTime } from '@/shared/dateTime';
 
 const props = defineProps<{ eventId: string }>();
 
+// Going to another event changes eventId, which loads the page again
 const { data, status, reload } = useRemoteData(async (signal) => {
 	const [event, registrations] = await Promise.all([
 		eventDetailHttpClient.getEvent(props.eventId, signal),
@@ -38,6 +39,7 @@ const { data, status, reload } = useRemoteData(async (signal) => {
 				<EventStatusTag :event="data.event" />
 			</div>
 			<p class="mb-4 text-muted-color">{{ formatDateTime(data.event.startsAt) }}</p>
+			<!-- pre-line keeps the line breaks that were typed into the description -->
 			<p v-if="data.event.description" class="mb-8 max-w-prose wrap-break-word whitespace-pre-line">
 				{{ data.event.description }}
 			</p>
@@ -47,6 +49,7 @@ const { data, status, reload } = useRemoteData(async (signal) => {
 					{{ data.event.registeredCount.toLocaleString() }} of {{ data.event.maxCapacity.toLocaleString() }}
 				</span>
 			</h2>
+			<!-- Long names and emails are cut short, with the full text on hover -->
 			<DataTable
 				:value="data.registrations"
 				data-key="id"

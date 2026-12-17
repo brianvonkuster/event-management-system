@@ -2,6 +2,7 @@ import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 import type { PrimeVueConfiguration } from 'primevue/config';
 
+// PrimeVue's Aura theme, with teal as the main color
 const theme = definePreset(Aura, {
 	semantic: {
 		primary: {
@@ -32,6 +33,7 @@ export const primeVueOptions: PrimeVueConfiguration = {
 		options: {
 			// The design is light only
 			darkModeSelector: false,
+			// Puts PrimeVue's styles before Tailwind's classes, so that the classes win. See also styles.css.
 			cssLayer: { name: 'primevue', order: 'theme, base, primevue' },
 		},
 	},

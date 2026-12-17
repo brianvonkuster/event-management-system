@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 
+/** A message for each refused field, by field name. */
 export type FieldErrors = Record<string, string>;
 
 export const isNotFound = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 404;

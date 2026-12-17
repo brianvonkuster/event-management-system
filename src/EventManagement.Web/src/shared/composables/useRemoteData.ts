@@ -2,6 +2,7 @@ import { ref, shallowRef, watchEffect } from 'vue';
 
 import { isNotFound } from '@/http/apiErrors';
 
+/** `notFound` is apart from `failed`, as trying again would not help. */
 export type LoadStatus = 'loading' | 'loaded' | 'notFound' | 'failed';
 
 /**
@@ -9,6 +10,7 @@ export type LoadStatus = 'loading' | 'loaded' | 'notFound' | 'failed';
  * the page, cancels the one in progress.
  */
 export const useRemoteData = <T>(load: (signal: AbortSignal) => Promise<T>) => {
+	// Shallow, as loaded data is only ever replaced as a whole
 	const data = shallowRef<T | null>(null);
 	const status = ref<LoadStatus>('loading');
 	const loadNumber = ref(0);
@@ -16,6 +18,7 @@ export const useRemoteData = <T>(load: (signal: AbortSignal) => Promise<T>) => {
 	const run = async (signal: AbortSignal) => {
 		try {
 			const loadedData = await load(signal);
+			// A newer load has taken over, or the user has left the page
 			if (signal.aborted) return;
 
 			data.value = loadedData;
@@ -28,10 +31,12 @@ export const useRemoteData = <T>(load: (signal: AbortSignal) => Promise<T>) => {
 	};
 
 	watchEffect((onCleanup) => {
+		// Reading this here is what lets reload() start a new load
 		void loadNumber.value;
 		const controller = new AbortController();
 		onCleanup(() => controller.abort());
 
+		// Cleared first, so that one event's details never show while another's are loading
 		data.value = null;
 		status.value = 'loading';
 		void run(controller.signal);

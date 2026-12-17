@@ -8,8 +8,10 @@ import {
 } from '@/shared/errorMessages';
 import { MaxDescriptionLength, MaxMaxCapacity, MaxTitleLength } from '@/shared/eventLimits';
 
+// One message covers a capacity that is missing, not a whole number, too low or too high
 const capacityMessage = capacityOutOfRangeMessage(MaxMaxCapacity);
 
+/** The same rules as the API's CreateEventRequestValidator, which checks them again. */
 export const createEventSchema = object({
 	title: string().trim().required(TitleMissingMessage).max(MaxTitleLength, tooLongMessage(MaxTitleLength)),
 	description: string().max(MaxDescriptionLength, tooLongMessage(MaxDescriptionLength)),

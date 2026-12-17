@@ -2,7 +2,14 @@
 import { FormField } from '@primevue/forms';
 import Message from 'primevue/message';
 
-defineProps<{ name: string; label: string; inputId: string; optional?: boolean }>();
+defineProps<{
+	/** The field's name in the form's values and schema. */
+	name: string;
+	label: string;
+	/** The id of the input in the slot, so that the label belongs to it. */
+	inputId: string;
+	optional?: boolean;
+}>();
 </script>
 
 <template>
