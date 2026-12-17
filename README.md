@@ -6,7 +6,7 @@ A REST API and web app for managing events and the people registered for them.
 | --- | --- |
 | `src/EventManagement.WebApi` | ASP.NET Core API (.NET 10) |
 | `src/EventManagement.Web` | Vue 3 and TypeScript single-page app (Vite) |
-| `test/EventManagement.WebApi.Tests` | NUnit tests that call the API over HTTP |
+| `test/EventManagement.WebApi.Tests` | NUnit tests for the API |
 
 ## Run it locally
 
@@ -29,6 +29,18 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) an
 3. Open <http://localhost:5173>. The API's Swagger page is at <http://localhost:5080/swagger>.
 
 The web app's development server forwards `/api` to the API, so start both.
+
+## How the API is organized
+
+Each operation is a vertical slice: one folder with its endpoint, request, validation and business rules. For example, `Registrations/RegisterAttendee` holds everything about registering someone, and its tests are in the folder of the same name in the test project.
+
+- `Data` is the only state the slices share: an in-memory `EventStore` that validators and handlers inject and use directly, as they would a database context.
+- A slice's validator holds its business rules, such as "this event is full". Its handler only finds the event, saves and responds.
+- `ExclusiveStoreFilter` lets one `/api` request at a time run its validator and handler, so what the validator checked still holds when the handler saves. Simultaneous requests can't overfill an event.
+- `EventRules` holds the few rules that creating and updating an event have in common.
+- `*ValidatorTests` test the business rules directly. `*ApiTests` send real HTTP requests.
+
+Data is lost when the API stops.
 
 ## Run the tests
 
