@@ -1,0 +1,3 @@
+<Project>
+  <!-- Stops the .NET settings in the root file from applying to the SPA -->
+</Project>

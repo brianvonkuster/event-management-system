@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Vitest
+.vitest/
+
+# IDEs
+.vs/
+.idea/
+.vscode/
+
+# Local settings and working notes
+*.local
+.claude/
