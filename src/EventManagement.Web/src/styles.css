@@ -1,0 +1,10 @@
+/* Declared first, so that Tailwind's utilities win over PrimeVue's own styles */
+@layer theme, base, primevue, components, utilities;
+
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+body {
+	background: var(--p-surface-50);
+	color: var(--p-text-color);
+}

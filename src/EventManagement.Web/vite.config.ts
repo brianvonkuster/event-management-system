@@ -2,10 +2,12 @@ import { fileURLToPath, URL } from 'node:url';
 
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
+import { msw } from 'msw/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [vue()],
+	plugins: [vue(), tailwindcss()],
 	resolve: {
 		alias: {
 			'@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -18,12 +20,16 @@ export default defineConfig({
 	},
 	server: {
 		port: 5173,
+		// The API sends the browser to this port, so another one would be no use
+		strictPort: true,
 		proxy: {
 			// Same origin in development, so the API needs no CORS setup
 			'/api': 'http://localhost:5080',
 		},
 	},
 	test: {
+		testTimeout: 10_000,
+		hookTimeout: 10_000,
 		expect: {
 			requireAssertions: true,
 		},
@@ -33,18 +39,22 @@ export default defineConfig({
 				test: {
 					name: 'unit',
 					include: ['test/**/*.spec.ts'],
-					environment: 'node',
+					environment: 'jsdom',
 				},
 			},
 			{
 				extends: true,
+				// Serves the worker that intercepts requests, in tests only
+				plugins: [msw({ mode: 'worker-only' })],
 				test: {
 					name: 'browser',
+					setupFiles: ['./test/setup/browser.ts'],
 					include: ['test/**/*.browser.ts'],
 					browser: {
 						enabled: true,
 						headless: true,
-						provider: playwright(),
+						// Fixed, so that dates look the same on every machine
+						provider: playwright({ contextOptions: { locale: 'en-US', timezoneId: 'America/Chicago' } }),
 						instances: [{ browser: 'chromium' }],
 						viewport: { width: 1280, height: 800 },
 					},
