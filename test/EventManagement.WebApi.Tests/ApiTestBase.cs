@@ -43,6 +43,7 @@ internal abstract class ApiTestBase
 	{
 		protected override void ConfigureWebHost(IWebHostBuilder builder)
 		{
+			builder.UseSetting("LoadSampleData", "false");
 			builder.ConfigureTestServices(services =>
 				services.AddSingleton<TimeProvider>(new FakeTimeProvider(TestData.Now)));
 		}

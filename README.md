@@ -34,6 +34,12 @@ The web app's development server forwards `/api` to the API, so start both.
 
 Open <http://localhost:5080/swagger> while the API is running. Starting `EventManagement.WebApi` from your IDE opens it for you. Choose an endpoint, then **Try it out** and **Execute**: the example requests work as they are.
 
+### Sample data
+
+In development, the API starts with five sample events: one that has passed, one that is full, one with a single place left, one with room, and one that nobody has registered for. To start with none, set `LoadSampleData` to `false` in `src/EventManagement.WebApi/appsettings.Development.json`.
+
+Data is kept in memory, so restarting the API brings back the sample events and discards any changes.
+
 ## How the API is organized
 
 Each operation is a vertical slice: one folder with its endpoint, request, validation and business rules. For example, `Registrations/RegisterAttendee` holds everything about registering someone, and its tests are in the folder of the same name in the test project.
@@ -43,8 +49,6 @@ Each operation is a vertical slice: one folder with its endpoint, request, valid
 - `ExclusiveStoreFilter` lets one `/api` request at a time run its validator and handler, so what the validator checked still holds when the handler saves. Simultaneous requests can't overfill an event.
 - `EventRules` holds the few rules that creating and updating an event have in common.
 - `*ValidatorTests` test the business rules directly. `*ApiTests` send real HTTP requests.
-
-Data is lost when the API stops.
 
 ## Run the tests
 

@@ -38,6 +38,11 @@ if (app.Environment.IsDevelopment())
 	app.UseSwaggerUI(options => options.SwaggerEndpoint("v1/swagger.json", "Event Management API"));
 }
 
+if (app.Configuration.GetValue<bool>("LoadSampleData"))
+{
+	SampleData.Load(app.Services.GetRequiredService<EventStore>(), app.Services.GetRequiredService<TimeProvider>());
+}
+
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api").AddEndpointFilter<ExclusiveStoreFilter>();
