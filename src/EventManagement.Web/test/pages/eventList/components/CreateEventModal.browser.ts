@@ -2,18 +2,17 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { CreateEventModal, type CreateEventInput } from '@test/pages/eventList/pageObjects/CreateEventModal';
 import { EventListPage } from '@test/pages/eventList/pageObjects/EventListPage';
 import { AppPage } from '@test/pageObjects/AppPage';
+import { createEventModal as modal, type EventFormInput } from '@test/shared/eventForm/pageObjects/EventFormModal';
 import { eventDetails, eventListItem } from '@test/testData/events';
 import { apiMock, mockGet } from '@test/testUtils/apiMock';
 import { openApp } from '@test/testUtils/openApp';
 
 const appPage = new AppPage();
 const listPage = new EventListPage();
-const modal = new CreateEventModal();
 
-const validInput: CreateEventInput = {
+const validInput: EventFormInput = {
 	title: 'Film night',
 	description: 'Blankets provided.',
 	startsAt: '2099-02-14T19:30',
@@ -42,6 +41,7 @@ describe('Given the new event dialog', () => {
 		mockGet(`/events/${createdEvent.id}/registrations`, []);
 		await openApp('/events');
 		await userEvent.click(listPage.newEventButton);
+		await modal.waitUntilOpen();
 	});
 
 	it('Then the cursor is in the first field', async () => {
@@ -56,7 +56,7 @@ describe('Given the new event dialog', () => {
 
 			// Act
 			await modal.fill(validInput);
-			await userEvent.click(modal.createButton);
+			await userEvent.click(modal.submitButton);
 		});
 
 		it('Then the details page of the new event opens', async () => {
@@ -79,10 +79,30 @@ describe('Given the new event dialog', () => {
 		});
 	});
 
+	describe('When the user double-clicks the button', () => {
+		beforeEach(async () => {
+			// Arrange
+			mockCreate(() => HttpResponse.json(createdEvent, { status: 201 }));
+
+			// Act
+			await modal.fill(validInput);
+			await userEvent.dblClick(modal.submitButton);
+		});
+
+		it('Then only one event is created', async () => {
+			// Assert
+			await expect.element(appPage.heading('Film night')).toBeVisible();
+			expect(sentRequests).toHaveLength(1);
+		});
+	});
+
 	describe('When the user creates it without filling it in', () => {
 		beforeEach(async () => {
+			// Arrange
+			mockCreate(() => HttpResponse.json(createdEvent, { status: 201 }));
+
 			// Act
-			await userEvent.click(modal.createButton);
+			await userEvent.click(modal.submitButton);
 		});
 
 		it('Then each required field says what it needs', async () => {
@@ -92,10 +112,23 @@ describe('Given the new event dialog', () => {
 			await expect.element(modal.message('Enter a number from 1 to 100,000.')).toBeVisible();
 		});
 
-		it('Then nothing is sent', async () => {
-			// Assert
-			await expect.element(modal.message('Enter a title.')).toBeVisible();
-			expect(sentRequests).toEqual([]);
+		describe('And then fills it in, and creates it', () => {
+			beforeEach(async () => {
+				// Arrange
+				await expect.element(modal.message('Enter a title.')).toBeVisible();
+
+				// Act
+				await modal.fill(validInput);
+				await userEvent.click(modal.submitButton);
+			});
+
+			it('Then only the complete form was sent', async () => {
+				// Assert
+				await expect.element(appPage.heading('Film night')).toBeVisible();
+				// Without waiting, as a toast goes away by itself
+				expect(appPage.toast('The event was not created.').query()).toBeNull();
+				expect(sentRequests).toEqual([expect.objectContaining({ title: 'Film night' })]);
+			});
 		});
 
 		describe('And then corrects a field', () => {
@@ -109,6 +142,21 @@ describe('Given the new event dialog', () => {
 				await expect.element(modal.message('Enter a title.')).not.toBeInTheDocument();
 				await expect.element(modal.message('Choose a date and time in the future.')).toBeVisible();
 			});
+		});
+	});
+
+	describe('When the user only fills in a capacity, which is not a number', () => {
+		beforeEach(async () => {
+			// Act
+			await userEvent.click(modal.maxCapacityInput);
+			await userEvent.keyboard('-');
+			await userEvent.click(modal.submitButton);
+		});
+
+		it("Then every field says what it needs, and not just the one that the browser's own check finds", async () => {
+			// Assert
+			await expect.element(modal.message('Enter a number from 1 to 100,000.')).toBeVisible();
+			await expect.element(modal.message('Enter a title.')).toBeVisible();
 		});
 	});
 
@@ -126,14 +174,14 @@ describe('Given the new event dialog', () => {
 
 			// Act
 			await modal.fill(validInput);
-			await userEvent.click(modal.createButton);
+			await userEvent.click(modal.submitButton);
 		});
 
 		afterEach(() => finishCreating());
 
 		it('Then it cannot be created a second time', async () => {
 			// Assert
-			await expect.element(modal.createButton).toBeDisabled();
+			await expect.element(modal.submitButton).toBeDisabled();
 		});
 
 		describe('And the user closes the dialog before it is done', () => {
@@ -155,6 +203,26 @@ describe('Given the new event dialog', () => {
 		});
 	});
 
+	describe('When the user closes the dialog, and the API then refuses a field', () => {
+		beforeEach(async () => {
+			// Arrange
+			const { promise, resolve } = Promise.withResolvers<Response>();
+			mockCreate(() => promise);
+			await modal.fill(validInput);
+			await userEvent.click(modal.submitButton);
+			await userEvent.click(modal.cancelButton);
+			await expect.element(modal.dialog).not.toBeInTheDocument();
+
+			// Act
+			resolve(HttpResponse.json({ status: 400, errors: { title: ['Not that title.'] } }, { status: 400 }));
+		});
+
+		it('Then a toast says that the event was not created', async () => {
+			// Assert
+			await expect.element(appPage.toast('The event was not created. Please try again.')).toBeVisible();
+		});
+	});
+
 	describe('When the API refuses a field', () => {
 		const refusal = 'Choose a date and time in the future, please.';
 
@@ -164,7 +232,7 @@ describe('Given the new event dialog', () => {
 
 			// Act
 			await modal.fill(validInput);
-			await userEvent.click(modal.createButton);
+			await userEvent.click(modal.submitButton);
 		});
 
 		it('Then its message is shown at that field', async () => {
@@ -195,7 +263,7 @@ describe('Given the new event dialog', () => {
 
 			// Act
 			await modal.fill(validInput);
-			await userEvent.click(modal.createButton);
+			await userEvent.click(modal.submitButton);
 		});
 
 		it('Then a toast says so', async () => {
@@ -207,7 +275,7 @@ describe('Given the new event dialog', () => {
 			// Assert
 			await expect.element(appPage.toast('The event was not created.')).toBeVisible();
 			await expect.element(modal.titleInput).toHaveValue('Film night');
-			await expect.element(modal.createButton).toBeEnabled();
+			await expect.element(modal.submitButton).toBeEnabled();
 		});
 	});
 

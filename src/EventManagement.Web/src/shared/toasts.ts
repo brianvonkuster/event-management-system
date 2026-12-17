@@ -5,6 +5,7 @@ import {
 	DeleteEventFailedMessage,
 	RegisterFailedMessage,
 	unregisterFailedMessage,
+	UpdateEventFailedMessage,
 } from '@/shared/errorMessages';
 
 // Long enough to read a short message
@@ -25,6 +26,8 @@ const successToast = (summary: string, detail: string): ToastMessageOptions => (
 });
 
 export const CreateEventFailedToast = errorToast('Create Failed', CreateEventFailedMessage);
+
+export const UpdateEventFailedToast = errorToast('Update Failed', UpdateEventFailedMessage);
 
 export const eventDeletedToast = (title: string) => successToast('Event Deleted', `${title} was deleted.`);
 export const DeleteEventFailedToast = errorToast('Delete Failed', DeleteEventFailedMessage);

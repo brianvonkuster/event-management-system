@@ -9,7 +9,7 @@ import { type ComponentPublicInstance, ref, useTemplateRef } from 'vue';
 import { fieldErrorsOf, isNotFound } from '@/http/apiErrors';
 import { eventDetailHttpClient } from '@/pages/eventDetail/eventDetailHttpClient';
 import { registerAttendeeSchema } from '@/pages/eventDetail/registerAttendeeSchema';
-import type { RegisterAttendeeRequest, Registration } from '@/pages/eventDetail/types';
+import type { Registration } from '@/pages/eventDetail/types';
 import LabeledField from '@/shared/forms/LabeledField.vue';
 import { useRefusedValues } from '@/shared/forms/useRefusedValues';
 import { attendeeRegisteredToast, RegisterFailedToast, registrationRefusedToast } from '@/shared/toasts';
@@ -53,10 +53,10 @@ const register = async ({ valid, values, reset }: FormSubmitEvent) => {
 
 	isSaving.value = true;
 	try {
-		const registration = await eventDetailHttpClient.registerAttendee(
-			props.eventId,
-			values as RegisterAttendeeRequest
-		);
+		const registration = await eventDetailHttpClient.registerAttendee(props.eventId, {
+			name: values.name.trim(),
+			email: values.email.trim(),
+		});
 		toast.add(attendeeRegisteredToast(registration.name));
 		emit('registered', registration);
 

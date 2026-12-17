@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import DeleteEventButton from '@/pages/eventDetail/components/DeleteEventButton.vue';
+import EditEventButton from '@/pages/eventDetail/components/EditEventButton.vue';
 import RegisterAttendeeForm from '@/pages/eventDetail/components/RegisterAttendeeForm.vue';
 import { registrationClosedReason } from '@/pages/eventDetail/registrationClosedReason';
 import type { Registration } from '@/pages/eventDetail/types';
@@ -22,7 +23,9 @@ const props = defineProps<{ eventId: string }>();
 
 const router = useRouter();
 const confirmRemoval = useConfirmRemoval();
-const { event, registrations, status, reload, addRegistration, unregister } = useEventDetails(() => props.eventId);
+const { event, registrations, status, reload, setEvent, addRegistration, unregister } = useEventDetails(
+	() => props.eventId
+);
 
 const closedReason = computed(() => event.value && registrationClosedReason(event.value, new Date()));
 
@@ -52,7 +55,10 @@ const leaveDeletedEvent = () => router.replace({ name: routes.eventList });
 			<div class="mb-2 flex flex-wrap items-center gap-3">
 				<h1 class="min-w-0 text-2xl font-semibold wrap-break-word">{{ event.title }}</h1>
 				<EventStatusTag :event="event" />
-				<DeleteEventButton :event="event" class="sm:ml-auto" @deleted="leaveDeletedEvent" />
+				<div class="flex gap-2 sm:ml-auto">
+					<EditEventButton :event="event" @updated="setEvent" @event-outdated="reload" />
+					<DeleteEventButton :event="event" @deleted="leaveDeletedEvent" />
+				</div>
 			</div>
 			<p class="mb-4 text-muted-color">{{ formatDateTime(event.startsAt) }}</p>
 			<!-- pre-line keeps the line breaks that were typed into the description -->

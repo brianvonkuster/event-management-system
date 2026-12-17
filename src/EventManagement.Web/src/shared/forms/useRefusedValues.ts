@@ -21,7 +21,10 @@ export const useRefusedValues = () => {
 		refusedValues = [];
 	};
 
-	/** Adds the API's messages to those of the form's own resolver. */
+	/**
+	 * Adds the API's messages to those of the form's own resolver. The form is then submitted with the values exactly as
+	 * typed, because the ones that yup trims and converts would no longer match what is in the fields.
+	 */
 	const withRefusedValues =
 		(resolver: Resolver) =>
 		async (options: FormResolverOptions): Promise<ResolverResult> => {
@@ -32,7 +35,7 @@ export const useRefusedValues = () => {
 				if (options.values[field] === value) errors[field] ??= [{ message }];
 			}
 
-			return { ...result, errors };
+			return { values: options.values, errors };
 		};
 
 	return { refuse, forgetRefusals, withRefusedValues };

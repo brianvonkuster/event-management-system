@@ -164,10 +164,24 @@ describe('Given an event with places left', () => {
 					.toBeVisible();
 			});
 
-			it('Then nothing is sent', async () => {
-				// Assert
-				await expect.element(registerForm.message('Enter a name.')).toBeVisible();
-				expect(sentRequests).toEqual([]);
+			describe('And then finishes it, and registers again', () => {
+				beforeEach(async () => {
+					// Arrange
+					await expect.element(registerForm.message('Enter a name.')).toBeVisible();
+					respond.mockReturnValue(HttpResponse.json(tom, { status: 201 }));
+
+					// Act
+					await registerForm.fill({ name: 'Tom Becker', email: 'tom@example.com' });
+					await userEvent.click(registerForm.registerButton);
+				});
+
+				it('Then only the finished form was sent', async () => {
+					// Assert
+					await expect.element(appPage.toast('Tom Becker is registered.')).toBeVisible();
+					// Without waiting, as a toast goes away by itself
+					expect(appPage.toast('The attendee was not registered.').query()).toBeNull();
+					expect(sentRequests).toEqual([{ name: 'Tom Becker', email: 'tom@example.com' }]);
+				});
 			});
 
 			describe('And corrects the email address', () => {
@@ -217,7 +231,7 @@ describe('Given an event with places left', () => {
 
 		beforeEach(async () => {
 			// Arrange
-			respond.mockReturnValue(refusal({ email: [alreadyRegistered] }));
+			respond.mockImplementation(() => refusal({ email: [alreadyRegistered] }));
 
 			// Act
 			await registerForm.fill({ name: 'Maya Patel', email: 'maya@example.com' });
@@ -229,6 +243,21 @@ describe('Given an event with places left', () => {
 			// Assert
 			await expect.element(registerForm.nameInput).toHaveValue('Maya Patel');
 			await expect.element(registerForm.emailInput).toHaveValue('maya@example.com');
+		});
+
+		describe('And does it again, with spaces around the email address', () => {
+			beforeEach(async () => {
+				// Act
+				await registerForm.emailInput.fill(' maya@example.com ');
+				await userEvent.click(registerForm.registerButton);
+			});
+
+			it('Then the message is shown again, and the spaces were not sent', async () => {
+				// Assert
+				await expect.poll(() => sentRequests.length).toBe(2);
+				await expect.element(registerForm.message(alreadyRegistered)).toBeVisible();
+				expect(sentRequests[1]).toEqual({ name: 'Maya Patel', email: 'maya@example.com' });
+			});
 		});
 
 		describe('And changes the email address', () => {

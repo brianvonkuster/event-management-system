@@ -7,6 +7,10 @@ export class EventDetailPage {
 		return page.getByRole('link', { name: 'All events', exact: true });
 	}
 
+	get editButton() {
+		return page.getByRole('button', { name: 'Edit event' });
+	}
+
 	get deleteButton() {
 		return page.getByRole('button', { name: 'Delete event' });
 	}

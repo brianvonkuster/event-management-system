@@ -6,6 +6,12 @@ import type {
 	Registration,
 	RegistrationResponse,
 } from '@/pages/eventDetail/types';
+import type { EventInput } from '@/shared/eventForm/eventFormValues';
+
+const toEventDetails = (response: EventDetailsResponse): EventDetails => ({
+	...response,
+	startsAt: new Date(response.startsAt),
+});
 
 const toRegistration = (response: RegistrationResponse): Registration => ({
 	...response,
@@ -19,7 +25,13 @@ export const eventDetailHttpClient = {
 	getEvent: async (eventId: string, signal: AbortSignal): Promise<EventDetails> => {
 		const response = await apiClient.get<EventDetailsResponse>(`/events/${eventId}`, { signal });
 
-		return { ...response.data, startsAt: new Date(response.data.startsAt) };
+		return toEventDetails(response.data);
+	},
+
+	updateEvent: async (eventId: string, event: EventInput): Promise<EventDetails> => {
+		const response = await apiClient.put<EventDetailsResponse>(`/events/${eventId}`, event);
+
+		return toEventDetails(response.data);
 	},
 
 	deleteEvent: async (eventId: string): Promise<void> => {

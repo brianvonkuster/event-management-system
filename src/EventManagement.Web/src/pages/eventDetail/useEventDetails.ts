@@ -2,11 +2,11 @@ import { useToast } from 'primevue/usetoast';
 import { computed, ref } from 'vue';
 
 import { eventDetailHttpClient } from '@/pages/eventDetail/eventDetailHttpClient';
-import type { Registration } from '@/pages/eventDetail/types';
+import type { EventDetails, Registration } from '@/pages/eventDetail/types';
 import { useRemoteData } from '@/shared/composables/useRemoteData';
 import { unregisterFailedToast } from '@/shared/toasts';
 
-/** Loads an event and its registrations, and keeps both up to date while people are registered and unregistered. */
+/** Loads an event and its registrations, and keeps both up to date while the user changes them. */
 export const useEventDetails = (eventId: () => string) => {
 	const toast = useToast();
 
@@ -30,6 +30,12 @@ export const useEventDetails = (eventId: () => string) => {
 	// Counted from the list, so that the two always agree
 	const event = computed(() => data.value && { ...data.value.event, registeredCount: registrations.value.length });
 
+	const setEvent = (updatedEvent: EventDetails) => {
+		if (!data.value) return;
+
+		data.value = { ...data.value, event: updatedEvent };
+	};
+
 	const addRegistration = (registration: Registration) => {
 		if (!data.value) return;
 
@@ -46,5 +52,5 @@ export const useEventDetails = (eventId: () => string) => {
 		}
 	};
 
-	return { event, registrations, status, reload, addRegistration, unregister };
+	return { event, registrations, status, reload, setEvent, addRegistration, unregister };
 };
