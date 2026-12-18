@@ -8,6 +8,14 @@ A REST API and web app for managing events and the people registered for them.
 | `src/EventManagement.Web` | Vue 3, TypeScript and PrimeVue single-page app (Vite) |
 | `test/EventManagement.WebApi.Tests` | NUnit tests for the API |
 
+## What it does
+
+- **Events:** create, list, open, edit and delete an event, with a title, an optional description, a date and time, and a maximum capacity. The list shows upcoming and past events separately.
+- **Registrations:** register someone for an event with their name and email address, see who is registered, and unregister them.
+- **Rules:** nobody can register for an event that has started or is full, and the same email address can't be registered twice for one event. When two people take the last place at the same moment, only one of them gets it.
+
+Data is kept in memory, as the exercise asks.
+
 ## Run it locally
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22 (22.13 or later), 24, or 26 or later.
@@ -30,13 +38,50 @@ Open <http://localhost:5080/swagger> while the API is running, or start it with 
 dotnet run --project src/EventManagement.WebApi --launch-profile swagger
 ```
 
-Choose an endpoint, then **Try it out** and **Execute**: the example requests work as they are.
+Choose an endpoint, then **Try it out** and **Execute**. The example bodies work as they are. Copy an event's id from `GET /api/events` for the endpoints that need one.
 
 ### Sample data
 
 In development, the API starts with five sample events: one that has passed, one that is full, one with a single place left, one with room, and one that nobody has registered for. To start with none, set `LoadSampleData` to `false` in `src/EventManagement.WebApi/appsettings.Development.json`.
 
 Data is kept in memory, so restarting the API brings back the sample events and discards any changes.
+
+## API
+
+| Method | Route | Success | Refused |
+| --- | --- | --- | --- |
+| `GET` | `/api/events` | 200, every event, earliest first | |
+| `GET` | `/api/events/{eventId}` | 200, the event | 404 |
+| `POST` | `/api/events` | 201, the event | 400 |
+| `PUT` | `/api/events/{eventId}` | 200, the event | 400, 404 |
+| `DELETE` | `/api/events/{eventId}` | 204 | 404 |
+| `GET` | `/api/events/{eventId}/registrations` | 200, in the order people registered | 404 |
+| `POST` | `/api/events/{eventId}/registrations` | 201, the registration | 400, 404 |
+| `DELETE` | `/api/events/{eventId}/registrations/{registrationId}` | 204 | 404 |
+
+Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457). A 400 lists what to correct by field, such as `email` when that person is already registered. A refusal that is about the event itself, because it has started or is full, is listed under `eventId`.
+
+| Field | Rule |
+| --- | --- |
+| `title` | Required, up to 100 characters |
+| `description` | Optional, up to 2,000 characters |
+| `startsAt` | A date and time in the future. Include the time zone, as in `2035-06-15T18:00:00Z`: without one, the server's own is used. |
+| `maxCapacity` | From 1 to 100,000, and when editing, at least the number of people registered |
+| `name` | Required, up to 100 characters |
+| `email` | Required, a valid address, up to 254 characters |
+
+Spaces around text are removed before it is checked and saved.
+
+## Decisions and assumptions
+
+- **An email address identifies a person,** whatever its capitals. There are no accounts, as sign-in is out of scope.
+- **An event has passed once its start time is reached,** and registration closes then.
+- **A past event can still be corrected,** as long as its date stays the same. A changed date must be in the future.
+- **Unregistering from a past event is allowed,** as the rules only restrict registering.
+- **Deleting an event deletes its registrations too.** The app asks first, as it does before unregistering someone.
+- **Dates are stored in UTC** and shown in the browser's own time zone.
+
+Not included: sign-in and permissions, a database, waiting lists, emails, and protection against two people editing the same event at once (the last save wins).
 
 ## How the API is organized
 
@@ -50,7 +95,7 @@ Each operation is a vertical slice: one folder with its endpoint, request, valid
 
 ## How the web app is organized
 
-- `src/pages` has a folder per page, with its components, HTTP client and types. Code moves to `src/shared` when a second page needs it.
+- `src/pages` has a folder per page, with its components, HTTP client and types. Code moves to `src/shared` when a second page needs it, as the event form did for creating and editing.
 - `useRemoteData` loads a page's data, keeps track of loading, failed and not found, and cancels a request that is no longer needed.
 - `test` mirrors `src`. Most browser tests open the whole app and reach it through page objects. Only the API is mocked.
 
@@ -83,3 +128,5 @@ Most tests are `*.browser.ts` files, which Vitest runs in a real, headless Chrom
 | `src/EventManagement.Web` | `npm run type-check` | TypeScript types |
 | `src/EventManagement.Web` | `npm run lint` | ESLint rules |
 | `src/EventManagement.Web` | `npm run format:check` | Prettier formatting |
+
+GitHub Actions runs all of these, and the tests, on every pull request and on every push to `main`. The API and the web app have a workflow each in `.github/workflows`, and each runs only when its own files change.

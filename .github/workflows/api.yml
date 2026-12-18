@@ -1,0 +1,62 @@
+name: API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/EventManagement.WebApi/**
+      - test/**
+      - src/EventManagement.Web/EventManagement.Web.esproj
+      - src/EventManagement.Web/Directory.Build.props
+      - EventManagement.slnx
+      - Directory.Build.props
+      - Directory.Packages.props
+      - global.json
+      - NuGet.config
+      - .editorconfig
+      - .gitattributes
+      - .github/workflows/api.yml
+  pull_request:
+    paths:
+      - src/EventManagement.WebApi/**
+      - test/**
+      - src/EventManagement.Web/EventManagement.Web.esproj
+      - src/EventManagement.Web/Directory.Build.props
+      - EventManagement.slnx
+      - Directory.Build.props
+      - Directory.Packages.props
+      - global.json
+      - NuGet.config
+      - .editorconfig
+      - .gitattributes
+      - .github/workflows/api.yml
+
+permissions:
+  contents: read
+
+# A newer push makes the checks of the one before it pointless
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build, format and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The SDK version comes from global.json
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build, with analyzer warnings as errors
+        run: dotnet build --configuration Release
+
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
