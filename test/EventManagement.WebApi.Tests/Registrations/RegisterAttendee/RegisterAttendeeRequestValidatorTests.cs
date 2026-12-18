@@ -38,6 +38,19 @@ internal sealed class RegisterAttendeeRequestValidatorTests
 	}
 
 	[Test]
+	public void Validate_LongestNameWithSpacesAround_IsAccepted()
+	{
+		// Arrange
+		var eventId = this.store.AddEvent().Id;
+
+		// Act
+		var messages = this.Validate(eventId, name: $" {new string('a', 100)} ");
+
+		// Assert
+		messages.Should().BeEmpty();
+	}
+
+	[Test]
 	public void Validate_NameTooLong_IsRefused()
 	{
 		// Arrange
@@ -110,6 +123,8 @@ internal sealed class RegisterAttendeeRequestValidatorTests
 	[TestCase("@example.com")]
 	[TestCase("ada@")]
 	[TestCase("ada@home@example.com")]
+	[TestCase(" @example.com")]
+	[TestCase("ada@ ")]
 	public void Validate_EmailIsNotAnAddress_IsRefused(string email)
 	{
 		// Arrange

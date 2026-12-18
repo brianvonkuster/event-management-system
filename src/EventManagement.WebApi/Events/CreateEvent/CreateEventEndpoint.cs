@@ -19,8 +19,8 @@ internal static class CreateEventEndpoint
 	{
 		var newEvent = new Event
 		{
-			Title = request.Title.Trim(),
-			Description = request.Description?.Trim() ?? string.Empty,
+			Title = request.Title,
+			Description = request.Description ?? string.Empty,
 			StartsAt = request.StartsAt.ToUniversalTime(),
 			MaxCapacity = request.MaxCapacity,
 		};

@@ -14,7 +14,9 @@ internal static class EventFieldCases
 	public static IEnumerable<TestCaseData> Accepted()
 	{
 		yield return Case("longest title", TestData.EventBody(title: new string('a', 100)));
+		yield return Case("longest title with spaces around it", TestData.EventBody(title: $" {new string('a', 100)} "));
 		yield return Case("longest description", TestData.EventBody(description: new string('a', 2_000)));
+		yield return Case("longest description with spaces around it", TestData.EventBody(description: $" {new string('a', 2_000)} "));
 		yield return Case("no description", TestData.EventBody(description: null));
 		yield return Case("smallest capacity", TestData.EventBody(maxCapacity: 1));
 		yield return Case("largest capacity", TestData.EventBody(maxCapacity: 100_000));

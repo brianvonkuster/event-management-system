@@ -34,7 +34,7 @@ internal sealed class RegisterAttendeeRequestValidator : AbstractValidator<Regis
 				{
 					context.AddFailure(nameof(RegisterAttendeeRequest.EventId), "This event has already started.");
 				}
-				else if (storedEvent.RegistrationsByEmail.ContainsKey(email.Trim()))
+				else if (storedEvent.RegistrationsByEmail.ContainsKey(email))
 				{
 					// Before the capacity check, so someone who already has a place isn't told that the event is full
 					context.AddFailure("This person is already registered.");

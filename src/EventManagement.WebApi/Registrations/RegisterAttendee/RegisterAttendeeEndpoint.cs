@@ -27,9 +27,9 @@ internal static class RegisterAttendeeEndpoint
 			return TypedResults.NotFound();
 		}
 
-		var email = request.Body.Email.Trim();
-		var newRegistration = new Registration(Guid.NewGuid(), request.Body.Name.Trim(), email, timeProvider.GetUtcNow());
-		storedEvent.RegistrationsByEmail.Add(email, newRegistration);
+		var body = request.Body;
+		var newRegistration = new Registration(Guid.NewGuid(), body.Name, body.Email, timeProvider.GetUtcNow());
+		storedEvent.RegistrationsByEmail.Add(body.Email, newRegistration);
 
 		return TypedResults.Created(
 			$"/api/events/{request.EventId}/registrations/{newRegistration.Id}",

@@ -10,7 +10,7 @@ A REST API and web app for managing events and the people registered for them.
 
 ## Run it locally
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22.12 or later, or 24.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22 (22.13 or later), 24, or 26 or later.
 
 Run `EventManagement.WebApi` from your IDE, or from the repository root:
 
@@ -52,7 +52,7 @@ Each operation is a vertical slice: one folder with its endpoint, request, valid
 
 - `src/pages` has a folder per page, with its components, HTTP client and types. Code moves to `src/shared` when a second page needs it.
 - `useRemoteData` loads a page's data, keeps track of loading, failed and not found, and cancels a request that is no longer needed.
-- `test` mirrors `src`. Browser tests open the whole app, reach it through page objects, and mock only the API.
+- `test` mirrors `src`. Most browser tests open the whole app and reach it through page objects. Only the API is mocked.
 
 PrimeVue stays at version 4, because version 5 is no longer MIT licensed.
 

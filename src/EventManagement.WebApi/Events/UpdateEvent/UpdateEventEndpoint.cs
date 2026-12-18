@@ -24,8 +24,8 @@ internal static class UpdateEventEndpoint
 			return TypedResults.NotFound();
 		}
 
-		storedEvent.Title = request.Body.Title.Trim();
-		storedEvent.Description = request.Body.Description?.Trim() ?? string.Empty;
+		storedEvent.Title = request.Body.Title;
+		storedEvent.Description = request.Body.Description ?? string.Empty;
 		storedEvent.StartsAt = request.Body.StartsAt.ToUniversalTime();
 		storedEvent.MaxCapacity = request.Body.MaxCapacity;
 
